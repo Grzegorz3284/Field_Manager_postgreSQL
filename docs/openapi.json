@@ -339,6 +339,37 @@
         }
       }
     },
+    "/public/territories/{token}/map": {
+      "get": {
+        "summary": "Mapa terenu – plik graficzny",
+        "description": "Dostęp: publiczny.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Sukces"
+          },
+          "default": {
+            "description": "Błąd",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/public/legacy/{congregationName}/{number}": {
       "get": {
         "summary": "Publiczny podgląd – stary adres",
@@ -1007,6 +1038,135 @@
             }
           }
         },
+        "responses": {
+          "2XX": {
+            "description": "Sukces"
+          },
+          "default": {
+            "description": "Błąd",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/congregations/{cid}/territories/{id}/map": {
+      "get": {
+        "summary": "Mapa terenu – plik graficzny",
+        "description": "Dostęp: zalogowany użytkownik.",
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Sukces"
+          },
+          "default": {
+            "description": "Błąd",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Wgranie pliku mapy (treść = obraz JPG, PNG, WEBP lub GIF)",
+        "description": "Dostęp: rola ≥ CONGREGATION_ADMIN (territory.update).",
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "fetch"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Sukces"
+          },
+          "default": {
+            "description": "Błąd",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Usunięcie pliku mapy",
+        "description": "Dostęp: rola ≥ CONGREGATION_ADMIN (territory.update).",
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Requested-With",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "fetch"
+            }
+          }
+        ],
         "responses": {
           "2XX": {
             "description": "Sukces"

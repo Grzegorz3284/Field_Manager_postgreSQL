@@ -135,3 +135,11 @@ export function parseGroupsTsv(rawText: string): GroupsImportRow[] {
 export function daysBetween(from: Date | string, to: Date | string = new Date()): number {
   return (new Date(to).getTime() - new Date(from).getTime()) / 86_400_000;
 }
+
+/** Największy plik mapy przyjmowany przez formularz. */
+export const MAP_IMAGE_MAX_MB = 15;
+
+/** Nazwa pliku mapy (bez rozszerzenia) dla numeru terenu: Z001/4 → Z001_4. */
+export function mapImageBaseName(number: string): string {
+  return number.replaceAll("/", "_");
+}

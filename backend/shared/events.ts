@@ -40,6 +40,8 @@ export const EVENT_TYPES = [
   def("TERRITORY_UPDATED", "TERRITORY", true, "Zmiana danych terenu"),
   def("TERRITORY_ARCHIVED", "TERRITORY", true, "Archiwizacja terenu"),
   def("TERRITORY_RESTORED", "TERRITORY", true, "Przywrócenie terenu"),
+  def("TERRITORY_MAP_UPLOADED", "TERRITORY", false, "Wgranie pliku mapy"),
+  def("TERRITORY_MAP_REMOVED", "TERRITORY", false, "Usunięcie pliku mapy"),
   def("DNV_ENTRY_ADDED", "TERRITORY", true, "Dodanie adresu „nie zachodzić”"),
   def("DNV_ENTRY_UPDATED", "TERRITORY", true, "Zmiana adresu „nie zachodzić”"),
   def("DNV_ENTRY_REMOVED", "TERRITORY", true, "Usunięcie adresu „nie zachodzić”"),

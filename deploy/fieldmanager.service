@@ -22,10 +22,11 @@ Restart=on-failure
 RestartSec=5
 TimeoutStopSec=15
 
-# Zabezpieczenia (aplikacja nic nie zapisuje na dysku)
+# Zabezpieczenia (aplikacja zapisuje na dysku tylko mapy)
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
+ReadWritePaths=-/opt/fieldmanager/mapy
 ProtectHome=true
 
 [Install]

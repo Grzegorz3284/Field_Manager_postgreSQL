@@ -5,7 +5,6 @@ import type { MeResponse } from "@fm/shared";
 import { api } from "../../utils/api";
 import { useMe } from "../../hooks/useSession";
 import { Button, ErrorAlert, Field } from "../common/ui";
-import logo from "../../img/logo.svg";
 
 export function LoginPage() {
   const me = useMe();
@@ -39,7 +38,7 @@ export function LoginPage() {
     <div className="login-page">
       <form className="login-card" onSubmit={submit}>
         <header>
-          <img src={logo} alt="" />
+          <img src="/favicon.svg" alt="" />
           <div>
             <div className="muted small">Witaj w</div>
             <h1>Menadżerze Terenów</h1>

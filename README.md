@@ -25,10 +25,11 @@ backend/
   tests/
   utils/
 frontend/
-  src/                      App.tsx, components/<zasób>, hooks, utils, img
+  src/                      App.tsx, components/<zasób>, hooks, utils
   e2e/                      testy Playwright
 deploy/                     install-rpi.sh, fieldmanager.service, nginx, postgresql, backup.sh
 deploy/docker/              wariant VPS (Dockerfile, compose, Caddy)
+mapy/                       pliki graficzne map (poza gitem, patrz „Mapy terenów”)
 docs/                       wdrożenie, migracja z MongoDB, OpenAPI
 ```
 
@@ -62,6 +63,24 @@ npm start                 # http://localhost:5173 (proxy /api → 5000)
 ```
 
 Konta z seeda: `root` (superadmin), `admin`, `pomocnik`, `jan`, `anna`… (drugi zbór: prefiks `p.`).
+
+## Mapy terenów
+
+Kolejność wyświetlania: plik graficzny → link do mapy → brak. Pliki leżą w folderze `mapy`,
+w podfolderze o nazwie zboru; nazwa pliku to numer terenu, w którym `/` zastępuje `_`:
+
+```
+mapy/Kielce-Północ/Z001_4.jpg     teren Z001/4 w zborze „Kielce-Północ”
+```
+
+Podfoldery tworzy aplikacja: przy starcie i przy dodaniu zboru. Gdy zbór zmieni nazwę, zmienia też nazwę
+folderu. Komputer i Raspberry Pi mają osobne bazy: po zmianie nazwy zboru na Pi zmień nazwę folderu także na PC.
+Mapę można też wgrać, podmienić i usunąć na stronie terenu (administrator zboru). Poprzednie pliki
+trafiają wtedy do podfolderu `poprzednie`. Gdy teren ma kilka plików, liczy się najnowszy.
+Formaty: jpg, jpeg, png, webp, gif (przez stronę do 15 MB). Dokładną ścieżkę dla terenu podpowiada formularz edycji (pole
+„Link do mapy”). Nowy plik działa od razu, bez restartu. `aktualizuj-rpi.ps1` wysyła folder `mapy` na
+Raspberry Pi; plików usuniętych na PC tam nie kasuje (usuń je też w `/opt/fieldmanager/mapy`).
+Inny folder: `MAPS_DIR` w `backend/.env`.
 
 ## Raspberry Pi
 

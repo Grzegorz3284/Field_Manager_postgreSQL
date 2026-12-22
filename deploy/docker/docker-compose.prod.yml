@@ -9,6 +9,9 @@ services:
     environment:
       TRUST_PROXY: "1"
       COOKIE_SECURE: "true"
+      MAPS_DIR: /mapy
+    volumes:
+      - ../../mapy:/mapy
     depends_on: [db]
   db:
     image: postgres:17

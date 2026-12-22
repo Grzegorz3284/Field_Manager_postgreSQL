@@ -22,7 +22,7 @@ type Method = "GET" | "POST" | "PATCH" | "DELETE";
 
 async function request<T>(method: Method, path: string, body?: unknown, idempotent = false): Promise<T> {
   const headers: Record<string, string> = { "X-Requested-With": "fetch", Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (body !== undefined) headers["Content-Type"] = body instanceof Blob ? body.type : "application/json";
   if (idempotent) headers["Idempotency-Key"] = randomUuid();
   let res: Response;
   try {
@@ -30,7 +30,7 @@ async function request<T>(method: Method, path: string, body?: unknown, idempote
       method,
       headers,
       credentials: "same-origin",
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || body instanceof Blob ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, {
@@ -58,6 +58,8 @@ export const api = {
   post: <T>(path: string, body?: unknown) => request<T>("POST", path, body ?? {}),
   command: <T>(path: string, body?: unknown) => request<T>("POST", path, body ?? {}, true),
   patch: <T>(path: string, body: unknown) => request<T>("PATCH", path, body),
+  /** Wysyła plik jako treść żądania. */
+  upload: <T>(path: string, file: Blob) => request<T>("POST", path, file),
   delete: <T>(path: string) => request<T>("DELETE", path),
 };
 

@@ -6,6 +6,7 @@ import { congregations } from "../models/schema";
 import { runCommand } from "../utils/command";
 import type { RequestContext } from "../utils/context";
 import { conflict, notFound } from "../utils/errors";
+import type { MapImageStore } from "./mapImages";
 import { changedFields, congregationAdapter, congregationSnapshot } from "./eventAdapters";
 
 export function slugify(name: string): string {
@@ -36,7 +37,15 @@ export function toCongregationDto(c: typeof congregations.$inferSelect): Congreg
 }
 
 export class CongregationService {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly mapImages: MapImageStore,
+  ) {}
+
+  /** Przy starcie: każdy aktywny zbór ma swój folder na mapy. */
+  async ensureMapFolders() {
+    await this.mapImages.ensureFolders((await this.list()).map((c) => c.name));
+  }
 
   async list(archived = false): Promise<CongregationDto[]> {
     const rows = await this.db
@@ -54,7 +63,7 @@ export class CongregationService {
   }
 
   async create(ctx: RequestContext, input: CongregationCreateInput) {
-    return runCommand(this.db, ctx, async (tx, ev) => {
+    const created = await runCommand(this.db, ctx, async (tx, ev) => {
       const [c] = await tx
         .insert(congregations)
         .values({
@@ -75,14 +84,18 @@ export class CongregationService {
       });
       return { id: c!.id };
     });
+    await this.mapImages.ensureFolders([input.name]);
+    return created;
   }
 
   async update(ctx: RequestContext, id: string, input: CongregationUpdateInput) {
     const { version, ...patch } = input;
-    return runCommand(this.db, ctx, async (tx, ev) => {
+    let oldName: string | undefined;
+    const updated = await runCommand(this.db, ctx, async (tx, ev) => {
       const cur = await congregationAdapter.lock(tx, id, null);
       if (!cur || cur.archivedAt) throw notFound("Zbór");
       if (cur.version !== version) throw conflict("VERSION_CONFLICT", "Ustawienia zboru zostały zmienione", { current: cur });
+      oldName = cur.name as string;
       const change = changedFields(cur, patch);
       if (!change) return { version: cur.version };
       const v = await congregationAdapter.apply(tx, id, change.after);
@@ -96,6 +109,8 @@ export class CongregationService {
       });
       return { version: v };
     });
+    if (oldName && patch.name && patch.name !== oldName) await this.mapImages.renameFolder(oldName, patch.name);
+    return updated;
   }
 
   async archive(ctx: RequestContext, id: string) {
@@ -118,7 +133,7 @@ export class CongregationService {
   }
 
   async restore(ctx: RequestContext, id: string) {
-    return runCommand(this.db, ctx, async (tx, ev) => {
+    await runCommand(this.db, ctx, async (tx, ev) => {
       const cur = await congregationAdapter.lock(tx, id, null);
       if (!cur) throw notFound("Zbór");
       if (!cur.archivedAt) throw conflict("NOT_ARCHIVED", "Zbór nie jest zarchiwizowany");
@@ -133,6 +148,7 @@ export class CongregationService {
         after: { archivedAt: null },
       });
     });
+    await this.ensureMapFolders();
   }
 }
 

@@ -12,12 +12,13 @@ import {
   type TerritoryUpdateInput,
 } from "../shared";
 import type { Db, DbOrTx } from "../config/db";
-import { assignments, territories, territoryDoNotVisit } from "../models/schema";
+import { assignments, congregations, territories, territoryDoNotVisit } from "../models/schema";
 import { runCommand } from "../utils/command";
 import type { ScopedContext } from "../utils/context";
 import { badRequest, conflict, forbidden, notFound } from "../utils/errors";
 import { changedFields, dnvAdapter, territoryAdapter, territorySnapshot } from "./eventAdapters";
 import { assignmentHistory } from "./assignmentQueries";
+import type { MapImage, MapImageStore } from "./mapImages";
 
 export interface TerritoryFilter {
   q?: string;
@@ -95,13 +96,15 @@ export class TerritoryService {
   constructor(
     private readonly db: Db,
     private readonly mapHosts: readonly string[],
+    private readonly mapImages: MapImageStore,
   ) {}
 
   list(ctx: ScopedContext, f: TerritoryFilter) {
     return queryTerritories(this.db, ctx.congregationId, f);
   }
 
-  async get(ctx: ScopedContext, id: string): Promise<TerritoryDetail> {
+  /** Teren, który użytkownik może obejrzeć: z uprawnieniem albo aktualnie mu przydzielony. */
+  private async readable(ctx: ScopedContext, id: string) {
     const active = await queryTerritories(this.db, ctx.congregationId, { ids: [id] });
     const [item] = active.length
       ? active
@@ -111,12 +114,72 @@ export class TerritoryService {
     const ownCurrent = item.current?.userId === ctx.user.id;
     if (!can(role, "territory.read") && !ownCurrent) throw forbidden();
     const [extra] = await this.db
-      .select({ publicToken: territories.publicToken })
+      .select({ publicToken: territories.publicToken, congregationName: congregations.name })
       .from(territories)
+      .innerJoin(congregations, eq(congregations.id, territories.congregationId))
       .where(eq(territories.id, id));
+    if (!extra) throw notFound("Teren");
+    return { item, extra, ownCurrent };
+  }
+
+  /** Plik graficzny mapy – te same uprawnienia co szczegóły terenu. */
+  async mapImage(ctx: ScopedContext, id: string): Promise<MapImage> {
+    const { item, extra } = await this.readable(ctx, id);
+    const image = await this.mapImages.find(extra.congregationName, item.number);
+    if (!image) throw notFound("Mapa");
+    return image;
+  }
+
+  /** Blokada terenu na czas zapisu pliku; błąd zapisu wycofuje też wpis w dzienniku. */
+  private async changeMapImage(ctx: ScopedContext, id: string, data: Buffer | null) {
+    await runCommand(this.db, ctx, async (tx, ev) => {
+      const current = await territoryAdapter.lock(tx, id, ctx.congregationId);
+      if (!current) throw notFound("Teren");
+      if (current.archivedAt) throw conflict("ARCHIVED", "Teren jest zarchiwizowany");
+      const number = current.number as string;
+      const [c] = await tx
+        .select({ name: congregations.name })
+        .from(congregations)
+        .where(eq(congregations.id, ctx.congregationId));
+      const old = await this.mapImages.find(c!.name, number);
+      if (!data && !old) throw notFound("Mapa");
+      // Bez entityId: zmiana pliku nie blokuje cofania wcześniejszych zmian danych terenu.
+      const record = (file: string | null) =>
+        ev.record({
+          type: data ? "TERRITORY_MAP_UPLOADED" : "TERRITORY_MAP_REMOVED",
+          entityType: "TERRITORY",
+          territoryId: id,
+          congregationId: ctx.congregationId,
+          before: { mapFile: old?.file ?? null },
+          after: { mapFile: file },
+        });
+      if (data) await record((await this.mapImages.save(c!.name, number, data)).file);
+      else {
+        await record(null);
+        await this.mapImages.remove(c!.name, number);
+      }
+    });
+  }
+
+  saveMapImage(ctx: ScopedContext, id: string, data: Buffer) {
+    return this.changeMapImage(ctx, id, data);
+  }
+
+  removeMapImage(ctx: ScopedContext, id: string) {
+    return this.changeMapImage(ctx, id, null);
+  }
+
+  async get(ctx: ScopedContext, id: string): Promise<TerritoryDetail> {
+    const { item, extra, ownCurrent } = await this.readable(ctx, id);
+    const role = ctx.user.role;
     return {
       ...item,
-      publicToken: can(role, "territory.read") ? (extra?.publicToken ?? null) : null,
+      mapImageUrl: await this.mapImages.url(
+        extra.congregationName,
+        item.number,
+        `/congregations/${ctx.congregationId}/territories/${id}/map`,
+      ),
+      publicToken: can(role, "territory.read") ? extra.publicToken : null,
       dnv: can(role, "dnv.read") || ownCurrent ? await this.listDnv(ctx.congregationId, id) : null,
       history: can(role, "territory.readHistory")
         ? await assignmentHistory(this.db, ctx.congregationId, { territoryId: id })

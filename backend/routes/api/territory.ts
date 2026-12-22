@@ -1,11 +1,12 @@
 // Tereny i adresy „nie odwiedzać” (K6, K7).
-import type { Router } from "express";
+import express, { type Router } from "express";
 import { z } from "zod";
-import { dnvEntrySchema, territoryCreateSchema, territoryUpdateSchema } from "../../shared";
+import { MAP_IMAGE_MAX_MB, dnvEntrySchema, territoryCreateSchema, territoryUpdateSchema } from "../../shared";
 import { requirePermission as perm } from "../../middleware/auth";
 import type { Services } from "../../services";
+import { badRequest } from "../../utils/errors";
 import { scoped, validate } from "../../utils/http";
-import { bool, id } from "./helpers";
+import { bool, id, sendMapImage } from "./helpers";
 
 export function territoryRoutes(c: Router, s: Services) {
   // Tereny (K6, K7)
@@ -33,6 +34,24 @@ export function territoryRoutes(c: Router, s: Services) {
   });
   c.get("/territories/:id", async (req, res) => {
     res.json(await s.territories.get(scoped(req), id(req)));
+  });
+  c.get("/territories/:id/map", async (req, res) => {
+    sendMapImage(res, await s.territories.mapImage(scoped(req), id(req)));
+  });
+  // Treść żądania = sam plik; uprawnienia sprawdzane przed jego odebraniem.
+  c.post(
+    "/territories/:id/map",
+    perm("territory.update"),
+    express.raw({ type: "image/*", limit: `${MAP_IMAGE_MAX_MB}mb` }),
+    async (req, res) => {
+      if (!Buffer.isBuffer(req.body)) throw badRequest("INVALID_MAP_IMAGE", "To nie jest plik graficzny");
+      await s.territories.saveMapImage(scoped(req), id(req), req.body);
+      res.status(204).end();
+    },
+  );
+  c.delete("/territories/:id/map", perm("territory.update"), async (req, res) => {
+    await s.territories.removeMapImage(scoped(req), id(req));
+    res.status(204).end();
   });
   c.patch("/territories/:id", perm("territory.update"), async (req, res) => {
     res.json(await s.territories.update(scoped(req), id(req), validate(territoryUpdateSchema, req.body)));

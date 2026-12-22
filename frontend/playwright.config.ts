@@ -1,4 +1,6 @@
 // T8: testy E2E. Używa zainstalowanego Microsoft Edge (bez pobierania przeglądarek Playwright).
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const host = process.env.TEST_PG ?? "localhost:5440";
@@ -34,6 +36,7 @@ export default defineConfig({
         MIGRATION_DATABASE_URL: `postgres://fm_owner:fm_owner_dev@${host}/${db}`,
         LOG_LEVEL: "warn",
         COOKIE_SECURE: "false",
+        MAPS_DIR: path.join(tmpdir(), "fm-mapy-e2e"),
       },
     },
     {

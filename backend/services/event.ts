@@ -1,4 +1,5 @@
 // Z4, Z5, Z6: odczyt dziennika i cofanie zdarzeń zdarzeniami kompensującymi (D.6).
+import type { MapImageStore } from "./mapImages";
 import { and, desc, eq, gt, ne, sql } from "drizzle-orm";
 import {
   can,
@@ -38,7 +39,10 @@ export interface EventsFilter {
 }
 
 export class EventService {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly mapImages: MapImageStore,
+  ) {}
 
   async list(ctx: ScopedContext, f: EventsFilter): Promise<EventDto[]> {
     const conds = [sql`e.congregation_id = ${ctx.congregationId}`];
@@ -68,7 +72,8 @@ export class EventService {
 
   /** Cofa zdarzenie. Warunki wspólne (D.6 kroki 1–4) + warunek spójności dla typu. */
   async revert(ctx: ScopedContext, eventId: number, reason: string) {
-    return runCommand(this.db, ctx, async (tx, ev) => {
+    let renamed: { from: string; to: string } | undefined;
+    const result = await runCommand(this.db, ctx, async (tx, ev) => {
       const [event] = await tx
         .select()
         .from(activityEvents)
@@ -87,8 +92,15 @@ export class EventService {
       const handler = HANDLERS[event.eventType as EventType];
       if (!handler) throw unprocessable("NOT_REVERSIBLE", "Brak obsługi cofania dla tego typu");
       const revertEventId = await handler({ tx, ev, ctx, event, reason });
+      if (event.eventType === "CONGREGATION_UPDATED") {
+        const from = (event.after as Record<string, unknown> | null)?.name;
+        const to = (event.before as Record<string, unknown> | null)?.name;
+        if (typeof from === "string" && typeof to === "string" && from !== to) renamed = { from, to };
+      }
       return { revertEventId };
     });
+    if (renamed) await this.mapImages.renameFolder(renamed.from, renamed.to);
+    return result;
   }
 
   private assertRevertAllowed(ctx: ScopedContext, event: EventRow) {

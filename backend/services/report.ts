@@ -5,11 +5,13 @@ import type { Db } from "../config/db";
 import { congregations, territories } from "../models/schema";
 import type { ScopedContext } from "../utils/context";
 import { notFound } from "../utils/errors";
+import type { MapImage, MapImageStore } from "./mapImages";
 
 export class ReportService {
   constructor(
     private readonly db: Db,
     private readonly longMonths: number,
+    private readonly mapImages: MapImageStore,
   ) {}
 
   /**
@@ -58,10 +60,19 @@ export class ReportService {
     };
   }
 
-  async publicByToken(token: string): Promise<PublicTerritoryDto> {
+  private publicMapUrl(congregationName: string, number: string, token: string | null) {
+    return token ? this.mapImages.url(congregationName, number, `/public/territories/${token}/map`) : null;
+  }
+
+  private async findByToken(token: string) {
     if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) throw notFound("Teren");
     const [t] = await this.db
-      .select({ number: territories.number, localities: territories.localities, mapUrl: territories.mapUrl })
+      .select({
+        number: territories.number,
+        localities: territories.localities,
+        mapUrl: territories.mapUrl,
+        congregationName: congregations.name,
+      })
       .from(territories)
       .innerJoin(congregations, eq(congregations.id, territories.congregationId))
       .where(and(eq(territories.publicToken, token), isNull(territories.archivedAt), isNull(congregations.archivedAt)));
@@ -69,14 +80,27 @@ export class ReportService {
     return t;
   }
 
+  async publicByToken(token: string): Promise<PublicTerritoryDto> {
+    const { congregationName: name, ...t } = await this.findByToken(token);
+    return { ...t, mapImageUrl: await this.publicMapUrl(name, t.number, token) };
+  }
+
+  async publicMapImage(token: string): Promise<MapImage> {
+    const t = await this.findByToken(token);
+    const image = await this.mapImages.find(t.congregationName, t.number);
+    if (!image) throw notFound("Mapa");
+    return image;
+  }
+
   /** Stary format /public/terrain/:zbór/:numer – zachowany dla wydrukowanych linków (decyzja 5). */
   async publicLegacy(congregationName: string, number: string): Promise<PublicTerritoryDto & { token: string | null }> {
-    const [t] = await this.db
+    const [row] = await this.db
       .select({
         number: territories.number,
         localities: territories.localities,
         mapUrl: territories.mapUrl,
         token: territories.publicToken,
+        congregationName: congregations.name,
       })
       .from(territories)
       .innerJoin(congregations, eq(congregations.id, territories.congregationId))
@@ -88,8 +112,9 @@ export class ReportService {
           isNull(territories.archivedAt),
         ),
       );
-    if (!t) throw notFound("Teren");
-    return t;
+    if (!row) throw notFound("Teren");
+    const { congregationName: name, ...t } = row;
+    return { ...t, mapImageUrl: await this.publicMapUrl(name, t.number, t.token) };
   }
 }
 

@@ -104,3 +104,23 @@ test("widok mobilny: dolna nawigacja zamiast bocznej @mobile", async ({ page }) 
   await expect(page.getByRole("navigation", { name: "Nawigacja (telefon)" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Nawigacja główna" })).toBeHidden();
 });
+
+test("administrator wgrywa i usuwa plik mapy", async ({ page }, testInfo) => {
+  await login(page, "admin");
+  await nav(page, "Tereny").click();
+  await page.getByRole("link", { name: /101/ }).first().click();
+  await expect(page.getByRole("heading", { name: "Mapa", exact: true })).toBeVisible();
+  const png = await page.screenshot();
+  await page.getByLabel("Plik mapy", { exact: true }).setInputFiles({ name: "dowolna nazwa.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByText("Mapa zapisana.")).toBeVisible();
+  const image = page.getByRole("img", { name: "Mapa terenu 101" });
+  await expect(image).toBeVisible();
+  expect(await image.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await page.screenshot({ path: testInfo.outputPath("mapa.png"), fullPage: true });
+
+  await page.getByRole("button", { name: "Usuń plik mapy" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Usuń", exact: true }).click();
+  await expect(page.getByText("Plik mapy usunięty.")).toBeVisible();
+  await expect(image).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Wgraj plik mapy" })).toBeVisible();
+});

@@ -15,6 +15,7 @@ const FIELD_LABELS: Record<string, string> = {
   description: "opis",
   todoNote: "do modyfikacji",
   mapUrl: "mapa",
+  mapFile: "plik mapy",
   latitude: "szer.",
   longitude: "dł.",
   displayName: "imię i nazwisko",

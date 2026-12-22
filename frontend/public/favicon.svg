@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Złożona mapa: trzy części w kolorach kategorii terenów (miasto, wioska, handlowy) i pinezka. -->
+  <g stroke-width="4" stroke-linejoin="round">
+    <path d="M4 12 22 5v47L4 59Z" fill="#d9820f" stroke="#d9820f"/>
+    <path d="M22 5l20 7v47l-20-7Z" fill="#1f5fa8" stroke="#1f5fa8"/>
+    <path d="M42 12l18-7v47l-18 7Z" fill="#2a9a4b" stroke="#2a9a4b"/>
+  </g>
+  <path d="M32 54C22 41 16 34 16 25a16 16 0 0 1 32 0c0 9-6 16-16 29Z" fill="#fff" stroke="#343a40" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="32" cy="25" r="6.5" fill="#343a40"/>
+</svg>

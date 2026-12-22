@@ -19,7 +19,7 @@ import { timingSafeEqual } from "node:crypto";
 import { notFound } from "./utils/errors";
 
 export function createApp(db: Db, config: Config, logger: Logger, services?: Services) {
-  const s = services ?? createServices(db, config);
+  const s = services ?? createServices(db, config, logger);
   const metrics = new Metrics();
   const app = express();
   app.disable("x-powered-by");

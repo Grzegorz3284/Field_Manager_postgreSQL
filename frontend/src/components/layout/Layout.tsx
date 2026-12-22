@@ -5,7 +5,6 @@ import { ROLE_LABELS, can, type CongregationDto, type Permission } from "@fm/sha
 import { api } from "../../utils/api";
 import { useMe } from "../../hooks/useSession";
 import { Button } from "../common/ui";
-import logo from "../../img/logo.svg";
 
 interface NavItem {
   to: string;
@@ -54,7 +53,7 @@ export function Layout() {
     <div className="shell">
       <nav className="sidebar" aria-label="Nawigacja główna">
         <NavLink to="/" className="brand">
-          <img src={logo} alt="" />
+          <img src="/favicon.svg" alt="" />
           Menadżer Terenów
         </NavLink>
         {items.map((n) => (

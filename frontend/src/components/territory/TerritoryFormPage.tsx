@@ -6,10 +6,12 @@ import {
   CATEGORY_LABELS,
   TERRITORY_CATEGORIES,
   categoryFromNumber,
+  mapImageBaseName,
   normalizeMapUrl,
   parseCoords,
   splitList,
   territoryCreateSchema,
+  type CongregationDto,
   type TerritoryCategory,
   type TerritoryDetail,
 } from "@fm/shared";
@@ -43,6 +45,10 @@ export function TerritoryFormPage() {
     queryKey: ["territory", cid, id],
     queryFn: () => api.get<TerritoryDetail>(`/congregations/${cid}/territories/${id}`),
     enabled: editing,
+  });
+  const congregation = useQuery({
+    queryKey: ["congregation", cid],
+    queryFn: () => api.get<CongregationDto>(`/congregations/${cid}`),
   });
   useEffect(() => {
     const t = existing.data;
@@ -108,6 +114,7 @@ export function TerritoryFormPage() {
   }
 
   const previewUrl = normalizeMapUrl(form.mapUrl);
+  const imagePath = `mapy/${congregation.data?.name ?? "<nazwa zboru>"}/${mapImageBaseName(form.number.trim()) || "<numer>"}.jpg`;
   return (
     <>
       <PageHeader
@@ -149,7 +156,7 @@ export function TerritoryFormPage() {
         <Field label="Do modyfikacji (TODO)" error={errors.todoNote}>
           {(p) => <textarea {...p} className="textarea" value={form.todoNote} onChange={set("todoNote")} />}
         </Field>
-        <Field label="Link do mapy" hint="Adres https lub wklejony kod <iframe>" error={errors.mapUrl}>
+        <Field label="Link do mapy" hint={`Adres https lub wklejony kod <iframe>. Używany, gdy teren nie ma pliku mapy – wgrasz go na stronie terenu albo jako ${imagePath}`} error={errors.mapUrl}>
           {(p) => <input {...p} className="input" value={form.mapUrl} onChange={set("mapUrl")} />}
         </Field>
         {previewUrl ? <iframe className="map" title="Podgląd mapy" src={previewUrl} sandbox="allow-scripts allow-same-origin" /> : null}

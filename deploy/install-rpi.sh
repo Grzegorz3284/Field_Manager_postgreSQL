@@ -115,8 +115,11 @@ mkdir -p "$APP_DIR"
 echo "==> Kopiowanie aplikacji do $APP_DIR"
 rsync -a --delete \
   --exclude node_modules --exclude '.env' --exclude '.git' \
-  --exclude '/.pgdata' --exclude '/backups' \
+  --exclude '/.pgdata' --exclude '/backups' --exclude '/mapy' \
   "$SRC_DIR/" "$APP_DIR/"
+# Mapy tylko dodajemy; nowszych (wgranych przez stronę na Pi) nie nadpisujemy.
+mkdir -p "$APP_DIR/mapy"
+if [ -d "$SRC_DIR/mapy" ]; then rsync -a --update "$SRC_DIR/mapy/" "$APP_DIR/mapy/"; fi
 
 # --- Baza i .env ------------------------------------------------------------
 if [ ! -f "$ENV_FILE" ]; then

@@ -23,6 +23,7 @@ const schema = z.object({
   MAP_HOSTS: z.string().optional(),
   CORS_ORIGINS: z.string().optional(),
   FRONTEND_DIR: z.string().optional(),
+  MAPS_DIR: z.string().optional(),
   LOGIN_MAX_FAILED: z.coerce.number().int().min(3).default(5),
   LOGIN_LOCK_MINUTES: z.coerce.number().int().min(1).default(15),
   RATE_LIMIT_PER_5MIN: z.coerce.number().int().min(10).default(600),
@@ -59,6 +60,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     corsOrigins: c.CORS_ORIGINS ? c.CORS_ORIGINS.split(",").map((h) => h.trim()) : [],
     // Domyślnie ../frontend/build (backend działa w katalogu backend/).
     frontendDir: path.resolve(c.FRONTEND_DIR || "../frontend/build"),
+    // Pliki graficzne map: <mapsDir>/<nazwa zboru>/<numer>.jpg.
+    mapsDir: path.resolve(c.MAPS_DIR || "../mapy"),
     loginMaxFailed: c.LOGIN_MAX_FAILED,
     loginLockMs: c.LOGIN_LOCK_MINUTES * 60_000,
     rateLimitPer5Min: c.RATE_LIMIT_PER_5MIN,

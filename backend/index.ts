@@ -12,6 +12,8 @@ const server = app.listen(config.port, config.host, () => {
   logger.info({ host: config.host, port: config.port, env: config.env }, "Field-Manager API started");
 });
 
+services.congregations.ensureMapFolders().catch((err) => logger.error({ err }, "map folders failed"));
+
 // Sprzątanie wygasłych sesji i kluczy idempotencji co godzinę.
 const cleanup = setInterval(() => {
   services.auth.cleanup().catch((err) => logger.error({ err }, "cleanup failed"));

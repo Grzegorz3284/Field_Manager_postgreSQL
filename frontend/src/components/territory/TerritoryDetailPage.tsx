@@ -20,6 +20,8 @@ import {
   useToast,
 } from "../common/ui";
 import { EventList } from "../event/EventList";
+import { MapImageActions } from "./MapImageActions";
+import { TerritoryMap } from "./TerritoryMap";
 
 export function TerritoryDetailPage() {
   const cid = useCid();
@@ -146,18 +148,13 @@ export function TerritoryDetailPage() {
               </section>
               <section className="panel">
                 <h2>Mapa</h2>
-                {t.mapUrl ? (
-                  <iframe
-                    className="map"
-                    title={`Mapa terenu ${t.number}`}
-                    src={t.mapUrl}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    sandbox="allow-scripts allow-same-origin allow-popups"
-                  />
-                ) : (
-                  <p className="muted">Brak mapy.</p>
-                )}
+                <TerritoryMap
+                  number={t.number}
+                  mapImageUrl={t.mapImageUrl}
+                  mapUrl={t.mapUrl}
+                  empty={<p className="muted">Brak mapy.</p>}
+                />
+                {can("territory.update") && !t.archivedAt ? <MapImageActions cid={cid} territory={t} /> : null}
               </section>
             </div>
             {t.dnv ? <DnvPanel cid={cid} territoryId={t.id} entries={t.dnv} editable={can("dnv.write") && !t.archivedAt} /> : null}
