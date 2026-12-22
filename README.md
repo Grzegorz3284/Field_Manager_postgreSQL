@@ -10,6 +10,7 @@ Układ jak w KONSERWACJA SAL: dwa niezależne projekty npm (`backend`, `frontend
 
 ```
 aktualizuj-rpi.cmd / .ps1   instalacja i aktualizacja na Raspberry Pi jednym poleceniem
+uruchom-lokalnie.cmd / .ps1 start na PC; zatrzymaj-lokalnie.cmd – stop
 backend/
   index.ts                  start (baza, serwer, zamykanie)
   server.ts                 aplikacja Express (zabezpieczenia, API, frontend)
@@ -35,6 +36,9 @@ Frontend importuje kod wspólny jako `@fm/shared` (alias do `backend/shared`), b
 `node_modules` – projekt można bezpiecznie kopiować między folderami.
 
 ## Start lokalny
+
+Najprościej: dwuklik na `uruchom-lokalnie.cmd` (baza, migracje, dane przykładowe, backend, frontend,
+przeglądarka), a na koniec `zatrzymaj-lokalnie.cmd`. Ręcznie, krok po kroku:
 
 Wymagania: Node.js 22.12+, PostgreSQL 16+ (lokalnie prywatny klaster w `./.pgdata`, port 5440).
 
