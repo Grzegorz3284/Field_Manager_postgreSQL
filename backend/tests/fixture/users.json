@@ -1,0 +1,132 @@
+[
+ {
+  "_id": {
+   "$oid": "600000010000000000000000"
+  },
+  "name": "Jan Kowalski",
+  "login": "jan",
+  "password": "$2a$10$CwTycUXWue0Thq9StjUM0uJ8Yp2Wb1x1o1tKTbm/FjsSX8eK3opwK",
+  "permLevel": "10",
+  "attributes": "Grupa: 1;",
+  "phone": "600 100 200",
+  "congregationId": {
+   "$oid": "5f0000010000000000000000"
+  },
+  "terrains": [
+   {
+    "terrainId": {
+     "$oid": "610000010000000000000000"
+    },
+    "terrainIndex": "101",
+    "borrowed": {
+     "$date": "2026-01-10T10:00:00Z"
+    }
+   }
+  ],
+  "history": [
+   {
+    "terrainId": {
+     "$oid": "610000020000000000000000"
+    },
+    "terrainIndex": "102",
+    "borrowed": {
+     "$date": "2025-03-01T10:00:00Z"
+    },
+    "returned": {
+     "$date": "2025-05-01T10:00:00Z"
+    }
+   },
+   {
+    "terrainId": {
+     "$oid": "610000020000000000000000"
+    },
+    "terrainIndex": "102",
+    "borrowed": {
+     "$date": "2024-01-01T10:00:00Z"
+    },
+    "returned": {
+     "$date": "2024-02-01T10:00:00Z"
+    }
+   }
+  ]
+ },
+ {
+  "_id": {
+   "$oid": "600000020000000000000000"
+  },
+  "name": "",
+  "login": "Anna",
+  "password": "$2a$10$CwTycUXWue0Thq9StjUM0uJ8Yp2Wb1x1o1tKTbm/FjsSX8eK3opwK",
+  "permLevel": "20",
+  "attributes": "-",
+  "congregationId": {
+   "$oid": "5f0000010000000000000000"
+  }
+ },
+ {
+  "_id": {
+   "$oid": "600000030000000000000000"
+  },
+  "name": "Duplikat",
+  "login": "jan",
+  "password": "$2a$10$CwTycUXWue0Thq9StjUM0uJ8Yp2Wb1x1o1tKTbm/FjsSX8eK3opwK",
+  "permLevel": "10",
+  "congregationId": {
+   "$oid": "5f0000010000000000000000"
+  }
+ },
+ {
+  "_id": {
+   "$oid": "600000040000000000000000"
+  },
+  "name": "Root",
+  "login": "root",
+  "password": "$2a$10$CwTycUXWue0Thq9StjUM0uJ8Yp2Wb1x1o1tKTbm/FjsSX8eK3opwK",
+  "permLevel": "40",
+  "congregationId": null
+ },
+ {
+  "_id": {
+   "$oid": "600000050000000000000000"
+  },
+  "name": "Sierota",
+  "login": "sierota",
+  "password": "$2a$10$CwTycUXWue0Thq9StjUM0uJ8Yp2Wb1x1o1tKTbm/FjsSX8eK3opwK",
+  "permLevel": "10",
+  "congregationId": {
+   "$oid": "5fffffff0000000000000000"
+  }
+ },
+ {
+  "_id": {
+   "$oid": "600000060000000000000000"
+  },
+  "name": "Dziwny",
+  "login": "dziwny",
+  "password": "plain",
+  "permLevel": "",
+  "congregationId": {
+   "$oid": "5f0000010000000000000000"
+  },
+  "terrains": [
+   {
+    "terrainId": {
+     "$oid": "6fffffff0000000000000000"
+    }
+   }
+  ]
+ },
+ {
+  "_id": {
+   "$oid": "600000070000000000000000"
+  },
+  "name": "Nieaktywny",
+  "login": "stary",
+  "password": "$2a$10$CwTycUXWue0Thq9StjUM0uJ8Yp2Wb1x1o1tKTbm/FjsSX8eK3opwK",
+  "permLevel": "0",
+  "attributes": "Grupa: 2; lektor",
+  "congregationId": {
+   "$oid": "5f0000010000000000000000"
+  }
+ }
+]

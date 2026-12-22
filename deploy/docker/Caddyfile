@@ -1,0 +1,9 @@
+# Reverse proxy z automatycznym TLS (Let's Encrypt). Jedna domena dla web i API.
+teren.example.pl {
+  encode gzip
+  reverse_proxy app:5000
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    -Server
+  }
+}

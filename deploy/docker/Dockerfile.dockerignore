@@ -1,0 +1,8 @@
+**/node_modules
+**/.env
+.git
+.pgdata
+backups
+backend/dist
+frontend/build
+migration-output

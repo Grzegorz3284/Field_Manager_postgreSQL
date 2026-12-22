@@ -1,0 +1,57 @@
+{
+  "name": "field-manager-backend",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Menadżer Terenów - backend (Express + PostgreSQL)",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "dev": "tsx watch --env-file-if-exists=.env index.ts",
+    "build": "tsc -p tsconfig.json && tsup",
+    "db:start": "node scripts/devdb.mjs start",
+    "db:stop": "node scripts/devdb.mjs stop",
+    "db:setup": "node scripts/devdb.mjs setup",
+    "cli": "tsx --env-file-if-exists=.env scripts/cli.ts",
+    "migrate": "npm run cli -- migrate",
+    "seed": "npm run cli -- seed",
+    "create-superadmin": "npm run cli -- create-superadmin",
+    "import-mongo": "tsx --env-file-if-exists=.env scripts/importFromMongo/cli.ts",
+    "backup": "node scripts/backup.mjs backup",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "argon2": "^0.45.3",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "eslint": "^10.17.0",
+    "mongodb": "^7.10.1",
+    "pino-pretty": "^13.2.0",
+    "supertest": "^7.3.2",
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

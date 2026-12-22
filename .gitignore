@@ -1,0 +1,14 @@
+*.log
+.env
+.env.*
+!.env.example
+.pgdata/
+backups/
+backend/dist/
+frontend/build/
+coverage/
+migration-output/
+node_modules/
+playwright-report/
+test-results/
+backend/export/

@@ -1,0 +1,23 @@
+[
+ {
+  "_id": {
+   "$oid": "5f0000010000000000000000"
+  },
+  "name": "Zbór Testowy",
+  "timeToSetReadyToWorkInDays": "120",
+  "maxNumberOfReadyToWorkTerrainsToView": "30"
+ },
+ {
+  "_id": {
+   "$oid": "5f0000020000000000000000"
+  },
+  "name": "Drugi Zbór",
+  "timeToSetReadyToWorkInDays": "abc"
+ },
+ {
+  "_id": {
+   "$oid": "5f0000030000000000000000"
+  },
+  "name": "zbór testowy"
+ }
+]

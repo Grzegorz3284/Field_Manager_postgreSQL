@@ -1,0 +1,157 @@
+[
+ {
+  "_id": {
+   "$oid": "610000010000000000000000"
+  },
+  "common": {
+   "index": "101",
+   "name": "Rynek; Długa;",
+   "congregationId": {
+    "$oid": "5f0000010000000000000000"
+   },
+   "linkToMap": "<iframe src=\"https://www.google.com/maps/d/embed?mid=abc&amp;z=14\"></iframe>",
+   "cordsXY": "50.06, 19.94"
+  },
+  "actual": {
+   "status": "borrowed",
+   "borrowed": {
+    "$date": "2026-01-10T10:00:00Z"
+   },
+   "userId": {
+    "$oid": "600000010000000000000000"
+   },
+   "userName": "Jan Kowalski",
+   "blackList": "Długa 5; Rynek 2;"
+  },
+  "history": []
+ },
+ {
+  "_id": {
+   "$oid": "610000020000000000000000"
+  },
+  "common": {
+   "index": "102",
+   "name": "Polna",
+   "congregationId": {
+    "$oid": "5f0000010000000000000000"
+   },
+   "linkToMap": "javascript:alert(1)",
+   "cordsXY": "zle"
+  },
+  "actual": {
+   "status": "ReadyToWork",
+   "returned": {
+    "$date": "2025-05-01T10:00:00Z"
+   },
+   "userId": {
+    "$oid": "600000010000000000000000"
+   }
+  },
+  "history": [
+   {
+    "userId": {
+     "$oid": "600000010000000000000000"
+    },
+    "userName": "Jan Kowalski",
+    "borrowed": {
+     "$date": "2025-03-01T10:00:00Z"
+    },
+    "returned": {
+     "$date": "2025-05-01T10:00:00Z"
+    }
+   },
+   {
+    "userId": {
+     "$oid": "000000000000000000000000"
+    },
+    "userName": "__deleted__",
+    "borrowed": {
+     "$date": "2023-01-01T10:00:00Z"
+    },
+    "returned": {
+     "$date": "2022-12-01T10:00:00Z"
+    }
+   }
+  ]
+ },
+ {
+  "_id": {
+   "$oid": "610000030000000000000000"
+  },
+  "common": {
+   "index": "102",
+   "name": "Duplikat",
+   "congregationId": {
+    "$oid": "5f0000010000000000000000"
+   }
+  },
+  "actual": {
+   "status": "ReadyToWork",
+   "returned": 0
+  }
+ },
+ {
+  "_id": {
+   "$oid": "610000040000000000000000"
+  },
+  "common": {
+   "index": "301",
+   "name": "Zalesie",
+   "congregationId": {
+    "$oid": "5f0000010000000000000000"
+   }
+  },
+  "actual": {
+   "status": "borrowed",
+   "borrowed": {
+    "$date": "2026-02-01T10:00:00Z"
+   },
+   "userId": {
+    "$oid": "6abcdef00000000000000000"
+   }
+  }
+ },
+ {
+  "_id": {
+   "$oid": "610000050000000000000000"
+  },
+  "common": {
+   "index": "",
+   "name": "Bez numeru",
+   "congregationId": {
+    "$oid": "5f0000010000000000000000"
+   }
+  },
+  "actual": {
+   "status": "ReadyToWork"
+  }
+ },
+ {
+  "_id": {
+   "$oid": "610000060000000000000000"
+  },
+  "common": {
+   "index": "501",
+   "name": "",
+   "congregationId": {
+    "$oid": "5f0000020000000000000000"
+   }
+  },
+  "actual": {
+   "status": "cos"
+  }
+ },
+ {
+  "_id": {
+   "$oid": "610000070000000000000000"
+  },
+  "common": {
+   "index": "7",
+   "name": "Sierota",
+   "congregationId": {
+    "$oid": "5ffffff00000000000000000"
+   }
+  },
+  "actual": {}
+ }
+]

@@ -1,0 +1,32 @@
+# ---------------------------------------------------------------------------
+# Menadżer Terenów - backend (Node.js) jako usługa systemd na Raspberry Pi.
+# Instaluje ją deploy/install-rpi.sh.
+#
+#   journalctl -u fieldmanager -f          (logi)
+# ---------------------------------------------------------------------------
+
+[Unit]
+Description=Menadzer Terenow (backend + frontend)
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=fieldmanager
+Group=fieldmanager
+WorkingDirectory=/opt/fieldmanager/backend
+# Limit pamięci Node (MB): wystarcza aplikacji, bezpieczny na Pi z 1-2 GB.
+ExecStart=/opt/fieldmanager-node/bin/node --max-old-space-size=256 --env-file=.env dist/index.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+
+# Zabezpieczenia (aplikacja nic nie zapisuje na dysku)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
